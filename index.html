@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Lokmat Design Studio - Admin Console</title>
+  <style>
+    :root {
+      --bg:#0b1020; --panel:#111a2e; --panel2:#16223a; --line:#263653;
+      --text:#edf3ff; --muted:#9aabc7; --accent:#77a7ff; --accent2:#a78bfa;
+      --good:#35c98a; --bad:#ff7185; --warn:#f4c66a; --shadow:0 24px 70px #0006;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(1000px 600px at 85% -10%,#1d3260 0%,transparent 55%),var(--bg);color:var(--text);min-height:100vh}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .shell{max-width:1440px;margin:auto;padding:28px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:13px}
+    .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#6da7ff,#a78bfa);display:grid;place-items:center;color:#081329;font-weight:900;font-size:19px;box-shadow:0 10px 30px #608cff44}
+    .brand h1{font-size:18px;margin:0;letter-spacing:.2px}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .pill{border:1px solid var(--line);background:#121e33;border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}
+    .btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:var(--text);background:#1a2944;font-weight:650;transition:.15s}
+    .btn:hover{filter:brightness(1.14);transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(135deg,#4c8cf4,#7966e9);border:0;color:white}
+    .btn.danger{background:#482331;border-color:#713747;color:#ffdce2}
+    .btn.ghost{background:transparent}
+    .layout{display:grid;grid-template-columns:1fr;gap:18px}
+    .panel{background:linear-gradient(180deg,#121d32,#10182a);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .login-wrap{max-width:480px;margin:8vh auto}
+    .login{padding:30px}
+    .eyebrow{color:#8fb7ff;text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:800}
+    h2{font-size:25px;margin:8px 0 7px} .sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 22px}
+    label{display:block;color:#b7c6df;font-size:12px;font-weight:650;margin:14px 0 7px}
+    input,select{width:100%;border:1px solid #30415f;background:#0c1527;color:var(--text);border-radius:10px;padding:12px 13px;outline:none}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #77a7ff20}
+    .login .btn{width:100%;margin-top:18px;padding:12px}
+    .notice{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:12px;line-height:1.5;background:#172844;border:1px solid #2d4a75;color:#c7dcff}
+    .notice.error{background:#351d2a;border-color:#693449;color:#ffc6d0}
+    .notice.success{background:#153126;border-color:#276548;color:#b9f5d8}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .stat{padding:18px 20px}.stat .k{font-size:11px;color:var(--muted);font-weight:650}.stat .v{font-size:28px;font-weight:800;margin-top:8px;letter-spacing:-1px}.stat .hint{font-size:11px;color:#7186a7;margin-top:3px}
+    .toolbar{padding:17px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+    .toolbar-left{display:flex;align-items:center;gap:12px;flex:1;min-width:260px}
+    .toolbar input{max-width:430px}
+    .toolbar-right{display:flex;gap:9px;align-items:center}
+    .table-wrap{overflow:auto}
+    table{border-collapse:collapse;width:100%;min-width:850px}
+    th{text-align:left;padding:13px 17px;color:#8295b5;text-transform:uppercase;letter-spacing:1px;font-size:10px;border-bottom:1px solid var(--line);font-weight:800}
+    td{padding:15px 17px;border-bottom:1px solid #202e47;font-size:13px;vertical-align:middle}
+    tr:last-child td{border-bottom:0} tbody tr:hover{background:#18243a}
+    .person{display:flex;align-items:center;gap:11px;min-width:200px}
+    .avatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#254b7e,#634c91);display:grid;place-items:center;font-weight:800;color:#e8efff}
+    .person strong{display:block;font-size:13px}.person small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+    .tag{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;border:1px solid var(--line);background:#17243b;color:#c1d2ee}
+    .tag.admin{background:#2a2349;border-color:#51427e;color:#d5c8ff}.tag.active{background:#143526;border-color:#276747;color:#aaf0ce}.tag.inactive{background:#3b222b;border-color:#6b3946;color:#ffc2cb}
+    .apps{display:flex;gap:5px;flex-wrap:wrap}.appdot{font-size:10px;border-radius:7px;padding:4px 7px;background:#17372f;color:#a8f0ce}.appdot.off{background:#252e40;color:#8494af}
+    .row-actions{display:flex;gap:7px}.smallbtn{border:1px solid #354968;background:#17243b;color:#dce8ff;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700}
+    .empty{text-align:center;padding:44px;color:var(--muted)}
+    .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:24px 2px 14px}.section-head h2{font-size:19px;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+    .modal-backdrop{position:fixed;inset:0;background:#030712bb;backdrop-filter:blur(7px);display:grid;place-items:center;padding:18px;z-index:10}
+    .modal{width:min(680px,100%);max-height:92vh;overflow:auto;background:#111c30;border:1px solid #344665;border-radius:18px;box-shadow:0 30px 100px #000b}
+    .modal-head{padding:21px 23px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0;font-size:17px}
+    .modal-body{padding:22px 23px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .field.full{grid-column:1/-1}.toggle-line{display:flex;align-items:center;justify-content:space-between;padding:12px 13px;background:#0d1729;border:1px solid #2a3b57;border-radius:11px;margin-top:9px}
+    .toggle-line strong{font-size:12px}.toggle-line small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .switch{appearance:none;width:38px;height:22px;border-radius:999px;background:#3b4a62;position:relative;padding:0;cursor:pointer;transition:.15s;flex:none}
+    .switch:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:white;border-radius:50%;transition:.15s}
+    .switch:checked{background:#438ce9}.switch:checked:before{left:19px}
+    .modal-foot{display:flex;justify-content:space-between;align-items:center;padding:16px 23px;border-top:1px solid var(--line);gap:10px}
+    .muted{color:var(--muted)}.tiny{font-size:10px;line-height:1.5}
+    .loading{display:inline-block;width:14px;height:14px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:850px){.shell{padding:17px}.stats{grid-template-columns:repeat(2,1fr)}.topbar{align-items:flex-start}.top-actions{flex-wrap:wrap;justify-content:flex-end}}
+    @media(max-width:560px){.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:14px}.stat .v{font-size:23px}.brand p{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.toolbar-left{min-width:100%}.toolbar input{max-width:none}}
+  
+      /* Hide Firebase connection diagnostics banner from the admin interface. */
+      #dbDiagnostics { display: none !important; }
+    </style>
+</head>
+<body>
+  <div id="loginView" class="shell">
+    <div class="login-wrap panel login">
+      <div class="brand">
+        <div class="logo">P</div>
+        <div><h1>Lokmat Design Studio Admin</h1><p>Secure account & application access management</p></div>
+      </div>
+      <div style="height:28px"></div>
+      <div class="eyebrow">Administrator portal</div>
+      <h2>Welcome back.</h2>
+      <p class="sub">Sign in with your existing account. Only accounts whose Firestore role is <b>admin</b> can open this console.</p>
+      <form id="loginForm">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="username" required placeholder="admin@company.com">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+        <button class="btn primary" id="loginBtn" type="submit">Sign in securely</button>
+      </form>
+      <div id="loginNotice" class="notice hidden" role="status"></div>
+      <p class="tiny muted" style="margin-top:18px">Authentication is handled by Firebase Authentication. This page does not store your password or contain a service-account key.</p>
+    </div>
+  </div>
+
+  <main id="appView" class="shell hidden">
+    <header class="topbar">
+      <div class="brand"><div class="logo">P</div><div><h1>Lokmat Design Studio Admin Console</h1><p>User accounts and application permissions · administrator roles managed</p></div></div>
+      <div class="top-actions"><span class="pill" id="adminIdentity">Signed in</span><button class="btn ghost" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></div>
+    </header>
+
+    <section class="stats">
+      <div class="panel stat"><div class="k">TOTAL ACCOUNTS</div><div class="v" id="totalStat">—</div><div class="hint">Registered user profiles</div></div>
+      <div class="panel stat"><div class="k">ACTIVE ACCOUNTS</div><div class="v" id="activeStat">—</div><div class="hint">Allowed to sign in</div></div>
+      <div class="panel stat"><div class="k">ADMINISTRATORS</div><div class="v" id="adminStat">—</div><div class="hint">Privileged roles</div></div>
+      <div class="panel stat"><div class="k">PDFCRAFT ACCESS</div><div class="v" id="pdfStat">—</div><div class="hint">Enabled user accounts</div></div>
+    </section>
+
+    <div class="section-head"><div><h2>User accounts</h2><p>Review employee profiles, activate or suspend employee accounts, and control app access. Administrator roles are managed directly in Firestore.</p></div><span class="pill" id="lastUpdated">Not refreshed yet</span></div>
+    <div id="dbDiagnostics" class="notice" role="status">Connected Firebase project: checking…</div>
+    <section class="panel">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input id="search" type="search" placeholder="Search name, email, employee code…">
+          <select id="unitFilter" aria-label="Filter by unit" style="max-width:190px"><option value="all">All units</option></select>
+          <select id="workPlaceFilter" aria-label="Filter by work place" style="max-width:190px"><option value="all">All work places</option></select>
+          <select id="statusFilter" aria-label="Filter by account status" style="max-width:155px"><option value="all">All accounts</option><option value="active">Active only</option><option value="inactive">Inactive only</option><option value="admin">Admins only</option></select>
+        </div>
+        <div class="toolbar-right"><button class="btn" id="refreshBtn2">Refresh data</button></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Employee</th><th>Employee code</th><th>Role</th><th>Account</th><th>Application access</th><th>Active sessions</th><th>Manage</th></tr></thead>
+          <tbody id="usersBody"><tr><td colspan="7" class="empty">Sign in to load accounts.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="tiny muted" style="margin:14px 3px">This console manages employee profiles only. Administrator profiles and role assignments are managed directly in Firestore. Firebase Authentication user deletion, password resets for other users, and account creation require a trusted server-side Admin SDK endpoint and are intentionally not exposed as client-side operations.</p>
+  </main>
+
+  <div id="editBackdrop" class="modal-backdrop hidden">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <div class="modal-head"><div><div class="eyebrow">Account management</div><h3 id="editTitle">Edit employee</h3></div><button class="btn ghost" id="closeModal" aria-label="Close">✕</button></div>
+      <form id="editForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field"><label for="editName">Full name</label><input id="editName" maxlength="120" required></div>
+            <div class="field"><label for="editCode">Employee code</label><input id="editCode" maxlength="32" required></div>
+            <div class="field"><label for="editUnit">Unit / department</label><input id="editUnit" maxlength="100" required></div>
+            <div class="field"><label for="editLocation">Work location</label><input id="editLocation" maxlength="120" required></div>
+            <div class="field full"><label>Email address (Firebase Auth identity)</label><input id="editEmail" disabled><p class="tiny muted">Email is read-only here. Change the Firebase Authentication email through a verified server-side admin workflow.</p></div>
+            <div class="field full"><label>Role</label><div class="toggle-line"><div><strong id="editRoleDisplay">User</strong><small>Roles and administrator privileges are managed directly in Firestore, not from this console.</small></div><span class="tag">Read-only</span></div></div>
+            <div class="field"><label>Account status</label><div class="toggle-line"><div><strong>Account active</strong><small>Inactive users are blocked by the app's sign-in permission check.</small></div><input id="editActive" class="switch" type="checkbox"></div></div>
+            <div class="field full" style="margin-top:16px"><label>Application permissions</label>
+              <div class="toggle-line"><div><strong>PdfCraft</strong><small>Allow this account to use PdfCraft.</small></div><input id="accessPdf" class="switch" type="checkbox"></div>
+              <div class="toggle-line"><div><strong>PhotoCraft</strong><small>Allow this account to use PhotoCraft.</small></div><input id="accessPhoto" class="switch" type="checkbox"></div>
+            </div>
+          </div>
+          <div id="editNotice" class="notice hidden" role="status"></div>
+        </div>
+        <div class="modal-foot"><span class="tiny muted" id="editUid"></span><div style="display:flex;gap:9px"><button type="button" class="btn" id="cancelEdit">Cancel</button><button type="submit" class="btn primary" id="saveBtn">Save changes</button></div></div>
+      </form>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    // Public Firebase client configuration is retrieved from the same Apps Script endpoint
+    // used by the PdfCraft desktop application. It is not a service-account credential.
+    const CONFIG_URL = "https://script.google.com/macros/s/AKfycbzHwOBrbS1Pq0ZQlAQWVrB2-q0h41414hRkPrn0joshDp0QOzqdp6hzGE4Xe7bShqSr/exec?app=pdfCraft";
+
+    const $ = (id) => document.getElementById(id);
+    let app, auth, db, currentAdmin = null, users = [], editingUid = null;
+
+    function notice(el, message, kind="info") {
+      el.textContent = message;
+      el.className = "notice" + (kind === "error" ? " error" : kind === "success" ? " success" : "");
+      el.classList.remove("hidden");
+    }
+    function hideNotice(el) { el.classList.add("hidden"); el.textContent = ""; }
+    function setBusy(button, busy, text) {
+      button.disabled = busy;
+      button.innerHTML = busy ? `<span class="loading"></span>${text}` : text;
+    }
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function initials(name) {
+      return String(name || "?").trim().split(/\s+/).slice(0,2).map(x => x[0] || "").join("").toUpperCase();
+    }
+    function fmtDate(value) {
+      if (!value) return "—";
+      const date = value.toDate ? value.toDate() : new Date(value);
+      return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+    }
+
+    function sessionSummary(activeSessions) {
+      const sessions = activeSessions && typeof activeSessions === "object" ? activeSessions : {};
+      const labels = [];
+      for (const appName of ["pdfCraft", "photoCraft"]) {
+        const session = sessions[appName];
+        if (!session || typeof session !== "object") continue;
+        const expires = session.expiresAt ? fmtDate(session.expiresAt) : "expiry unknown";
+        labels.push(`<span class="appdot">${appName === "pdfCraft" ? "PdfCraft" : "PhotoCraft"} · until ${esc(expires)}</span>`);
+      }
+      return labels.length ? labels.join(" ") : '<span class="muted">No active session</span>';
+    }
+
+    async function initializeFirebase() {
+      const response = await fetch(CONFIG_URL, { method:"GET", redirect:"follow", cache:"no-store" });
+      if (!response.ok) throw new Error(`Configuration endpoint returned HTTP ${response.status}.`);
+      const payload = await response.json();
+      if (!payload.success || payload.application !== "pdfCraft" || !payload.firebaseConfig?.apiKey || !payload.firebaseConfig?.projectId) {
+        throw new Error("The Apps Script endpoint returned an invalid PdfCraft Firebase configuration.");
+      }
+      app = initializeApp(payload.firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      await setPersistence(auth, browserLocalPersistence);
+    }
+
+    async function loadUsers() {
+      if (!currentAdmin) return;
+      $("usersBody").innerHTML = `<tr><td colspan="7" class="empty"><span class="loading"></span>Loading accounts…</td></tr>`;
+      try {
+        // The current user's profile was already read by UID during admin sign-in.
+        // Listing the collection is a separate Firestore permission and must be granted
+        // to active admins by Security Rules.
+        const snapshot = await getDocs(collection(db, "users"));
+        users = snapshot.docs.map(s => ({ uid:s.id, ...s.data() }));
+        users.sort((a,b) => String(a.fullName||"").localeCompare(String(b.fullName||"")));
+        populateLocationFilters();
+        renderUsers();
+        $("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
+        $("dbDiagnostics").className = "notice success";
+        $("dbDiagnostics").textContent = `Connected to Firebase project ${app.options.projectId}. Read ${users.length} document(s) from Firestore collection users. Signed-in admin: ${currentAdmin.email} (${currentAdmin.uid}).`;
+      } catch (error) {
+        const code = error.code || "unknown";
+        $("usersBody").innerHTML = `<tr><td colspan="7" class="empty">Could not read Firestore collection <b>users</b> (${esc(code)}): ${esc(error.message)}<br><span class="tiny">The admin profile read succeeded, but collection listing is separately denied unless Firestore Rules explicitly allow list for role=admin and accountActive=true. Deploy the reviewed admin rules supplied with this console, then refresh.</span></td></tr>`;
+        $("dbDiagnostics").className = "notice error";
+        $("dbDiagnostics").textContent = `Firebase project ${app?.options?.projectId || "unknown"} · Authenticated as ${currentAdmin.email} · Own profile role=${currentAdmin.role}, accountActive=${currentAdmin.accountActive}. Collection users list failed: ${code}.`;
+      }
+    }
+
+    function populateLocationFilters() {
+      const unitSelect = $("unitFilter");
+      const workPlaceSelect = $("workPlaceFilter");
+      const selectedUnit = unitSelect.value;
+      const selectedWorkPlace = workPlaceSelect.value;
+      const units = [...new Set(users.map(u => String(u.unit || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      const workPlaces = [...new Set(users.map(u => String(u.workLocation || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      unitSelect.innerHTML = '<option value="all">All units</option>' +
+        units.map(value => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
+      workPlaceSelect.innerHTML = '<option value="all">All work places</option>' +
+        workPlaces.map(value => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
+      if (units.includes(selectedUnit)) unitSelect.value = selectedUnit;
+      if (workPlaces.includes(selectedWorkPlace)) workPlaceSelect.value = selectedWorkPlace;
+    }
+
+    function renderUsers() {
+      const term = $("search").value.trim().toLowerCase();
+      const filter = $("statusFilter").value;
+      const selectedUnit = $("unitFilter").value;
+      const selectedWorkPlace = $("workPlaceFilter").value;
+      const filtered = users.filter(u => {
+        const haystack = [u.fullName,u.email,u.employeeCode,u.unit,u.workLocation,u.role].join(" ").toLowerCase();
+        const matchesTerm = !term || haystack.includes(term);
+        const matchesUnit = selectedUnit === "all" || String(u.unit || "").trim() === selectedUnit;
+        const matchesWorkPlace = selectedWorkPlace === "all" || String(u.workLocation || "").trim() === selectedWorkPlace;
+        const matchesFilter = filter === "all" ||
+          (filter === "active" && u.accountActive === true) ||
+          (filter === "inactive" && u.accountActive !== true) ||
+          (filter === "admin" && u.role === "admin");
+        return matchesTerm && matchesUnit && matchesWorkPlace && matchesFilter;
+      });
+      $("totalStat").textContent = users.length;
+      $("activeStat").textContent = users.filter(u => u.accountActive === true).length;
+      $("adminStat").textContent = users.filter(u => u.role === "admin").length;
+      $("pdfStat").textContent = users.filter(u => u.applicationAccess?.pdfCraft === true).length;
+      if (!filtered.length) {
+        $("usersBody").innerHTML = `<tr><td colspan="7" class="empty">No matching accounts.</td></tr>`;
+        return;
+      }
+      $("usersBody").innerHTML = filtered.map(u => {
+        const active = u.accountActive === true;
+        const apps = u.applicationAccess || {};
+        return `<tr>
+          <td><div class="person"><div class="avatar">${esc(initials(u.fullName))}</div><div><strong>${esc(u.fullName || "Unnamed employee")}</strong><small>${esc(u.email || "")}</small></div></div></td>
+          <td>${esc(u.employeeCode || "—")}</td>
+          <td><span class="tag ${u.role === "admin" ? "admin" : ""}">${esc(u.role || "user")}</span></td>
+          <td><span class="tag ${active ? "active" : "inactive"}">${active ? "Active" : "Inactive"}</span></td>
+          <td><div class="apps"><span class="appdot ${apps.pdfCraft ? "" : "off"}">PdfCraft ${apps.pdfCraft ? "On" : "Off"}</span><span class="appdot ${apps.photoCraft ? "" : "off"}">PhotoCraft ${apps.photoCraft ? "On" : "Off"}</span></div></td>
+          <td><div class="apps">${sessionSummary(u.activeSessions)}</div></td>
+          <td>${u.role === "admin" ? '<span class="tag">Firestore-managed</span>' : `<button class="smallbtn" data-edit="${esc(u.uid)}">Manage ↗</button>`}</td>
+        </tr>`;
+      }).join("");
+      document.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => openEditor(btn.dataset.edit)));
+    }
+
+    function openEditor(uid) {
+      const u = users.find(x => x.uid === uid);
+      if (!u) return;
+      editingUid = uid;
+      $("editTitle").textContent = "Manage " + (u.fullName || u.email || uid);
+      $("editName").value = u.fullName || "";
+      $("editCode").value = u.employeeCode || "";
+      $("editUnit").value = u.unit || "";
+      $("editLocation").value = u.workLocation || "";
+      $("editEmail").value = u.email || "";
+      $("editRoleDisplay").textContent = u.role === "admin" ? "Administrator" : "User";
+      $("editActive").checked = u.accountActive === true;
+      $("accessPdf").checked = u.applicationAccess?.pdfCraft === true;
+      $("accessPhoto").checked = u.applicationAccess?.photoCraft === true;
+      $("editUid").textContent = "UID: " + uid;
+      hideNotice($("editNotice"));
+      $("editBackdrop").classList.remove("hidden");
+    }
+    function closeEditor() {
+      $("editBackdrop").classList.add("hidden");
+      editingUid = null;
+    }
+
+    async function saveUser(event) {
+      event.preventDefault();
+      if (!editingUid || !currentAdmin) return;
+      const button = $("saveBtn");
+      setBusy(button, true, "Saving…");
+      hideNotice($("editNotice"));
+      const fullName = $("editName").value.trim();
+      const employeeCode = $("editCode").value.trim().toUpperCase();
+      const unit = $("editUnit").value.trim();
+      const workLocation = $("editLocation").value.trim();
+      if (!fullName || !employeeCode || !unit || !workLocation) {
+        notice($("editNotice"), "Complete all profile fields before saving.", "error");
+        setBusy(button, false, "Save changes");
+        return;
+      }
+      if (!/^[A-Z0-9_-]{1,32}$/.test(employeeCode)) {
+        notice($("editNotice"), "Employee code may contain only letters, numbers, hyphens and underscores (maximum 32 characters).", "error");
+        setBusy(button, false, "Save changes");
+        return;
+      }
+      try {
+        const ref = doc(db, "users", editingUid);
+        // Deliberately do not write the role field. Administrator roles are managed
+        // directly in Firestore and cannot be changed from this client-side console.
+        await updateDoc(ref, {
+          fullName, employeeCode, unit, workLocation,
+          accountActive: $("editActive").checked,
+          "applicationAccess.pdfCraft": $("accessPdf").checked,
+          "applicationAccess.photoCraft": $("accessPhoto").checked,
+          updatedAt: serverTimestamp()
+        });
+        notice($("editNotice"), "Account updated successfully.", "success");
+        await loadUsers();
+        setTimeout(closeEditor, 650);
+      } catch (error) {
+        notice($("editNotice"), "Save failed: " + error.message, "error");
+      } finally {
+        setBusy(button, false, "Save changes");
+      }
+    }
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = $("loginBtn");
+      setBusy(button, true, "Verifying administrator…");
+      hideNotice($("loginNotice"));
+      try {
+        if (!auth) await initializeFirebase();
+        const credential = await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+        // First read only this authenticated user's profile. A normal employee must never need
+        // collection-wide list permission just to discover that they are not an administrator.
+        const ownProfileSnap = await getDoc(doc(db, "users", credential.user.uid));
+        const profile = ownProfileSnap.exists() ? ownProfileSnap.data() : null;
+        if (!profile || String(profile.role || "").toLowerCase() !== "admin" || profile.accountActive !== true) {
+          await signOut(auth);
+          throw new Error("This account is not an active administrator. Its users/{uid} document must contain role: \"admin\" and accountActive: true.");
+        }
+        currentAdmin = { uid:credential.user.uid, email:credential.user.email, ...profile };
+        $("adminIdentity").textContent = credential.user.email + " · ADMIN";
+        $("loginView").classList.add("hidden");
+        $("appView").classList.remove("hidden");
+        await loadUsers();
+      } catch (error) {
+        notice($("loginNotice"), error.message || "Sign-in failed.", "error");
+      } finally {
+        setBusy(button, false, "Sign in securely");
+      }
+    });
+
+    $("editForm").addEventListener("submit", saveUser);
+    $("closeModal").addEventListener("click", closeEditor);
+    $("cancelEdit").addEventListener("click", closeEditor);
+    $("editBackdrop").addEventListener("click", e => { if (e.target === $("editBackdrop")) closeEditor(); });
+    $("refreshBtn").addEventListener("click", loadUsers);
+    $("refreshBtn2").addEventListener("click", loadUsers);
+    $("search").addEventListener("input", renderUsers);
+    $("statusFilter").addEventListener("change", renderUsers);
+    $("unitFilter").addEventListener("change", renderUsers);
+    $("workPlaceFilter").addEventListener("change", renderUsers);
+    $("logoutBtn").addEventListener("click", async () => { await signOut(auth); currentAdmin = null; users=[]; $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); $("password").value=""; });
+
+    try {
+      await initializeFirebase();
+      onAuthStateChanged(auth, async user => {
+        if (!user) return;
+        // Do not auto-open the admin console on a persisted session. The login flow rechecks
+        // the admin profile and Firestore Rules before any account list is shown.
+      });
+    } catch (error) {
+      notice($("loginNotice"), "Firebase setup failed: " + error.message, "error");
+    }
+  </script>
+</body>
+</html>
