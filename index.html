@@ -80,30 +80,51 @@
   
       /* Hide Firebase connection diagnostics banner from the admin interface. */
       #dbDiagnostics { display: none !important; }
+	  
+.header-logo-wrap {
+  display: flex;
+  justify-content: center;   /* centers logo horizontally */
+  width: 100%;
+}
+
+.header-logo {
+  width: 50%;                /* 70% of container width */
+  height: auto;              /* keeps aspect ratio */
+  display: block;
+  margin: 0 auto;            /* extra centering safety */
+}
+
+.header-text {
+  text-align: center;        /* centers the text below logo */
+  margin-top: 16px;          /* spacing between logo and text */
+}	  
     </style>
 </head>
 <body>
   <div id="loginView" class="shell">
-    <div class="login-wrap panel login">
-      <div class="brand">
-        <div class="logo">P</div>
-        <div><h1>Lokmat Design Studio Admin</h1><p>Secure account & application access management</p></div>
-      </div>
-      <div style="height:28px"></div>
-      <div class="eyebrow">Administrator portal</div>
-      <h2>Welcome back.</h2>
-      <p class="sub">Sign in with your existing account. Only accounts whose Firestore role is <b>admin</b> can open this console.</p>
-      <form id="loginForm">
-        <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="username" required placeholder="admin@company.com">
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
-        <button class="btn primary" id="loginBtn" type="submit">Sign in securely</button>
-      </form>
-      <div id="loginNotice" class="notice hidden" role="status"></div>
-      <p class="tiny muted" style="margin-top:18px">Authentication is handled by Firebase Authentication. This page does not store your password or contain a service-account key.</p>
+  <div class="login-wrap panel login">
+
+    <div class="header-logo-wrap">
+      <img src="https://lh3.googleusercontent.com/d/15dKd_n6e4B4sKUVGkmxPlsJ5LUhAZLgM" 
+           alt="LOKMAT" class="header-logo" 
+           onerror="this.style.display='none'">
     </div>
+
+    <div class="header-text">
+      <h2>Lokmat Design Studio Admin</h2>
+    </div>
+
+    <p class="sub">Sign in with your existing account.</p>
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="admin@company.com">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+      <button class="btn primary" id="loginBtn" type="submit">Sign in securely</button>
+    </form>
+    <div id="loginNotice" class="notice hidden" role="status"></div>
   </div>
+</div>
 
   <main id="appView" class="shell hidden">
     <header class="topbar">
