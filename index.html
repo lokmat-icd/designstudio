@@ -42,8 +42,14 @@
     .notice{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:12px;line-height:1.5;background:#172844;border:1px solid #2d4a75;color:#c7dcff}
     .notice.error{background:#351d2a;border-color:#693449;color:#ffc6d0}
     .notice.success{background:#153126;border-color:#276548;color:#b9f5d8}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-    .stat{padding:18px 20px}.stat .k{font-size:11px;color:var(--muted);font-weight:650}.stat .v{font-size:28px;font-weight:800;margin-top:8px;letter-spacing:-1px}.stat .hint{font-size:11px;color:#7186a7;margin-top:3px}
+    .unit-chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+    .unit-chip{border:1px solid var(--line);background:#17243b;color:#c1d2ee;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+    .unit-chip .unit-name{color:var(--muted);font-weight:650}
+    .unit-chip .unit-count{color:var(--text);font-weight:800}
+    .unit-chip.empty{color:var(--muted);font-weight:600}
+	.unit-chip.total{border-color:#51427e;background:#2a2349}
+	.unit-chip.total .unit-name{color:#d5c8ff}
+	.unit-chip.total .unit-count{color:#ffffff}
     .toolbar{padding:17px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
     .toolbar-left{display:flex;align-items:center;gap:12px;flex:1;min-width:260px}
     .toolbar input{max-width:430px}
@@ -75,9 +81,9 @@
     .muted{color:var(--muted)}.tiny{font-size:10px;line-height:1.5}
     .loading{display:inline-block;width:14px;height:14px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}
     @keyframes spin{to{transform:rotate(360deg)}}
-    @media(max-width:850px){.shell{padding:17px}.stats{grid-template-columns:repeat(2,1fr)}.topbar{align-items:flex-start}.top-actions{flex-wrap:wrap;justify-content:flex-end}}
-    @media(max-width:560px){.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:14px}.stat .v{font-size:23px}.brand p{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.toolbar-left{min-width:100%}.toolbar input{max-width:none}}
-  
+    @media(max-width:850px){.shell{padding:17px}.topbar{align-items:flex-start}.top-actions{flex-wrap:wrap;justify-content:flex-end}}
+    @media(max-width:560px){.brand p{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.toolbar-left{min-width:100%}.toolbar input{max-width:none}}
+
       /* Hide Firebase connection diagnostics banner from the admin interface. */
       #dbDiagnostics { display: none !important; }
 	  
@@ -154,12 +160,7 @@
 
 </header>
 
-    <section class="stats">
-      <div class="panel stat"><div class="k">TOTAL ACCOUNTS</div><div class="v" id="totalStat">—</div><div class="hint">Registered user profiles</div></div>
-      <div class="panel stat"><div class="k">ACTIVE ACCOUNTS</div><div class="v" id="activeStat">—</div><div class="hint">Allowed to sign in</div></div>
-      <div class="panel stat"><div class="k">ADMINISTRATORS</div><div class="v" id="adminStat">—</div><div class="hint">Privileged roles</div></div>
-      <div class="panel stat"><div class="k">PDFCRAFT ACCESS</div><div class="v" id="pdfStat">—</div><div class="hint">Enabled user accounts</div></div>
-    </section>
+    <section class="unit-chips" id="unitChips" aria-label="Users per unit"></section>
 
     <div class="section-head"><div><h2>User accounts</h2><p>Review employee profiles, activate or suspend employee accounts, and control app access. Administrator roles are managed directly in Firestore.</p></div><span class="pill" id="lastUpdated">Not refreshed yet</span></div>
     <div id="dbDiagnostics" class="notice" role="status">Connected Firebase project: checking…</div>
@@ -307,6 +308,25 @@
       if (workPlaces.includes(selectedWorkPlace)) workPlaceSelect.value = selectedWorkPlace;
     }
 
+    function renderUnitChips() {
+	  const counts = new Map();
+	  for (const u of users) {
+		const unit = String(u.unit || "").trim();
+		if (!unit) continue;
+		counts.set(unit, (counts.get(unit) || 0) + 1);
+	  }
+	  const container = $("unitChips");
+	  const totalChip = `<span class="unit-chip total"><span class="unit-name">Total</span><span class="unit-count">: ${users.length}</span></span>`;
+	  if (!counts.size) {
+		container.innerHTML = totalChip;
+		return;
+	  }
+	  const entries = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { sensitivity: "base" }));
+	  container.innerHTML = totalChip + entries.map(([unit, count]) =>
+		`<span class="unit-chip"><span class="unit-name">${esc(unit)}</span><span class="unit-count">: ${count}</span></span>`
+	  ).join("");
+	}
+
     function renderUsers() {
       const term = $("search").value.trim().toLowerCase();
       const filter = $("statusFilter").value;
@@ -323,10 +343,7 @@
           (filter === "admin" && u.role === "admin");
         return matchesTerm && matchesUnit && matchesWorkPlace && matchesFilter;
       });
-      $("totalStat").textContent = users.length;
-      $("activeStat").textContent = users.filter(u => u.accountActive === true).length;
-      $("adminStat").textContent = users.filter(u => u.role === "admin").length;
-      $("pdfStat").textContent = users.filter(u => u.applicationAccess?.pdfCraft === true).length;
+      renderUnitChips();
       if (!filtered.length) {
         $("usersBody").innerHTML = `<tr><td colspan="7" class="empty">No matching accounts.</td></tr>`;
         return;
