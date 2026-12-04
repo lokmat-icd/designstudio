@@ -59,7 +59,7 @@
     .tag{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;border:1px solid var(--line);background:#17243b;color:#c1d2ee}
     .tag.admin{background:#2a2349;border-color:#51427e;color:#d5c8ff}.tag.active{background:#143526;border-color:#276747;color:#aaf0ce}.tag.inactive{background:#3b222b;border-color:#6b3946;color:#ffc2cb}
     .apps{display:flex;gap:5px;flex-wrap:wrap}.appdot{font-size:10px;border-radius:7px;padding:4px 7px;background:#17372f;color:#a8f0ce}.appdot.off{background:#252e40;color:#8494af}
-    .row-actions{display:flex;gap:7px}.smallbtn{border:1px solid #354968;background:#17243b;color:#dce8ff;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700}
+    .row-actions{display:flex;gap:7px;flex-wrap:wrap}.smallbtn{border:1px solid #354968;background:#17243b;color:#dce8ff;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700}.smallbtn.danger{border-color:#713747;background:#482331;color:#ffdce2}
     .empty{text-align:center;padding:44px;color:var(--muted)}
     .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:24px 2px 14px}.section-head h2{font-size:19px;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
     .modal-backdrop{position:fixed;inset:0;background:#030712bb;backdrop-filter:blur(7px);display:grid;place-items:center;padding:18px;z-index:10}
@@ -127,10 +127,32 @@
 </div>
 
   <main id="appView" class="shell hidden">
-    <header class="topbar">
-      <div class="brand"><div class="logo">P</div><div><h1>Lokmat Design Studio Admin Console</h1><p>User accounts and application permissions · administrator roles managed</p></div></div>
-      <div class="top-actions"><span class="pill" id="adminIdentity">Signed in</span><button class="btn ghost" id="refreshBtn">↻ Refresh</button><button class="btn" id="logoutBtn">Sign out</button></div>
-    </header>
+   <header class="topbar" style="display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:space-between !important;flex-wrap:nowrap !important;width:100% !important;padding:10px 0 !important;margin:0 !important;box-sizing:border-box !important;gap:16px !important;">
+  
+  <!-- Left Side: Logo + Title -->
+  <div class="brand" style="display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;flex:1 1 auto !important;min-width:0 !important;gap:16px !important;margin:0 !important;padding:0 !important;">
+    
+    <!-- Logo Container (Forced to 150px width) -->
+    <div class="header-logo-wrap" style="flex:0 0 auto !important;width:200px !important;margin:0 !important;padding:0 !important;">
+      <img src="https://lh3.googleusercontent.com/d/15dKd_n6e4B4sKUVGkmxPlsJ5LUhAZLgM"
+           alt="LOKMAT" class="header-logo"
+           style="width:100% !important;height:auto !important;display:block !important;margin:0 !important;padding:0 !important;"
+           onerror="this.style.display='none'">
+    </div>
+    
+    <!-- Title -->
+    <h1 style="white-space:nowrap !important;margin:0 !important;padding:0 !important;flex:0 0 auto !important;font-size:1.2rem !important;text-align:left !important;">Lokmat Design Studio Admin Console</h1>
+    
+  </div>
+
+  <!-- Right Side: Actions -->
+  <div class="top-actions" style="display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-end !important;flex:0 0 auto !important;gap:10px !important;margin:0 !important;padding:0 !important;">
+    <span class="pill" id="adminIdentity" style="margin:0 !important;">admin@lokmat.com · ADMIN</span>
+    <button class="btn ghost" id="refreshBtn" style="margin:0 !important;">↻ Refresh</button>
+    <button class="btn" id="logoutBtn" style="margin:0 !important;">Sign out</button>
+  </div>
+
+</header>
 
     <section class="stats">
       <div class="panel stat"><div class="k">TOTAL ACCOUNTS</div><div class="v" id="totalStat">—</div><div class="hint">Registered user profiles</div></div>
@@ -158,7 +180,7 @@
         </table>
       </div>
     </section>
-    <p class="tiny muted" style="margin:14px 3px">This console manages employee profiles only. Administrator profiles and role assignments are managed directly in Firestore. Firebase Authentication user deletion, password resets for other users, and account creation require a trusted server-side Admin SDK endpoint and are intentionally not exposed as client-side operations.</p>
+    <p class="tiny muted" style="margin:14px 3px">Delete removes the selected users/{uid} Firestore profile only. It does not delete the corresponding Firebase Authentication email/password account; browser-only HTML cannot delete another user's Authentication identity.</p>
   </main>
 
   <div id="editBackdrop" class="modal-backdrop hidden">
@@ -189,7 +211,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-    import { getFirestore, collection, getDocs, getDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, getDoc, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
     // Public Firebase client configuration is retrieved from the same Apps Script endpoint
     // used by the PdfCraft desktop application. It is not a service-account credential.
@@ -319,10 +341,55 @@
           <td><span class="tag ${active ? "active" : "inactive"}">${active ? "Active" : "Inactive"}</span></td>
           <td><div class="apps"><span class="appdot ${apps.pdfCraft ? "" : "off"}">PdfCraft ${apps.pdfCraft ? "On" : "Off"}</span><span class="appdot ${apps.photoCraft ? "" : "off"}">PhotoCraft ${apps.photoCraft ? "On" : "Off"}</span></div></td>
           <td><div class="apps">${sessionSummary(u.activeSessions)}</div></td>
-          <td>${u.role === "admin" ? '<span class="tag">Firestore-managed</span>' : `<button class="smallbtn" data-edit="${esc(u.uid)}">Manage ↗</button>`}</td>
+          <td><div class="row-actions">${u.role === "admin" ? '<span class="tag">Admin</span>' : `<button class="smallbtn" data-edit="${esc(u.uid)}">Manage ↗</button>`}<button class="smallbtn danger" data-delete="${esc(u.uid)}">Delete</button></div></td>
         </tr>`;
       }).join("");
       document.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => openEditor(btn.dataset.edit)));
+      document.querySelectorAll("[data-delete]").forEach(btn => btn.addEventListener("click", () => deleteUserProfile(btn.dataset.delete, btn)));
+    }
+
+    async function deleteUserProfile(uid, button) {
+      if (!currentAdmin) return;
+      const target = users.find(user => user.uid === uid);
+      if (!target) return;
+
+      if (uid === currentAdmin.uid) {
+        window.alert("You cannot delete your own administrator profile while signed in.");
+        return;
+      }
+
+      const name = target.fullName || target.email || uid;
+      const confirmed = window.confirm(
+        `Delete this user's Firestore profile?\\n\\n` +
+        `Name: ${name}\\nEmail: ${target.email || "—"}\\nUID: ${uid}\\n\\n` +
+        `This deletes users/${uid} from Firestore. It does NOT delete the Firebase Authentication ` +
+        `email/password account. HTML-only browser code cannot delete another user's Authentication identity.`
+      );
+      if (!confirmed) return;
+
+      const oldText = button?.textContent || "Delete";
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Deleting…";
+      }
+      try {
+        await deleteDoc(doc(db, "users", uid));
+        users = users.filter(user => user.uid !== uid);
+        renderUsers();
+        $("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
+        window.alert(
+          `Firestore profile deleted for ${name}.\\n\\n` +
+          `The Firebase Authentication account remains and must be deleted separately by a trusted administrator backend.`
+        );
+      } catch (error) {
+        console.error("Firestore profile deletion failed:", error);
+        window.alert(`Could not delete Firestore profile: ${error.message || error}`);
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = oldText;
+        }
+      }
     }
 
     function openEditor(uid) {
